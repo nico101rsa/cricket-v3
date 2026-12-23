@@ -676,7 +676,7 @@ function bowlerPose(t) {
 }
 
 /* ---------- ball ---------- */
-const BAT_HIT = { g: V(.2, 1.27, -8.98), b: V(-.6, -.1, .79).normalize(), f: V(.79, .14, .6) };
+const BAT_HIT = { g: V(.2, 1.09, -8.98), b: V(-.6, -.1, .79).normalize(), f: V(.79, .14, .6) };
 const contact = BAT_HIT.g.clone().addScaledVector(BAT_HIT.b, .66).add(V(.035, .004, .027)), pitchAt = V(-.34, .04, -1.0);
 const landR = 91.5, landing = V(sin(AIM) * landR, TIERS[0].y + (landR - TIERS[0].r) / TIERS[0].dr * TIERS[0].dy + .8, cos(AIM) * landR);
 let release = V(-.4, 2.2, 8.7);
@@ -697,7 +697,7 @@ function batterPose(t) {
   const hy = key(t, [[.05, -1.45], [.22, -1.4], [.34, -1.0], [.43, -.2], [HIT, .25], [.62, .8], [.85, 1.2], [1.6, 1.15], [CUT, .1]]);
   const pitch = key(t, [[-1.4, .52], [-.7, .34], [.05, .36], [.28, .24], [.42, .26], [HIT, .22], [.62, .06], [.85, -.08], [1.2, -.05], [2, .02]]), roll = key(t, [[.05, 0], [.28, .08], [.42, -.06], [HIT, -.12], [.64, .02], [.9, .1], [1.4, .02], [2, 0]]);
   const hipQ = Eu(hy, pitch * .45), chestQ = Eu(yaw, pitch, roll);
-  const g = kv(t, [[-1.4, [.15, .84, -9.33]], [-.85, [.14, .98, -9.52]], [-.5, [.14, 1.08, -9.66]], [.05, [.14, 1.1, -9.68]], [.2, [.14, 1.26, -9.82]], [.32, [.12, 1.36, -9.92]], [.39, [.04, 1.36, -9.82]], [.44, [-.03, 1.31, -9.5]], [.475, [.05, 1.28, -9.17]], [HIT, BAT_HIT.g.toArray()], [.545, [.46, 1.31, -8.93]], [.6, [.7, 1.4, -9.1]], [.68, [.78, 1.53, -9.36]], [.8, [.68, 1.6, -9.58]], [1.0, [.6, 1.58, -9.68]], [1.35, [.62, 1.55, -9.62]], [1.9, [.82, 1.15, -9.5]], [2.6, [.82, 1.0, -9.3]]]);
+  const g = kv(t, [[-1.4, [.15, .84, -9.33]], [-.85, [.14, .98, -9.52]], [-.5, [.14, 1.08, -9.66]], [.05, [.14, 1.1, -9.68]], [.2, [.14, 1.26, -9.82]], [.32, [.12, 1.32, -9.9]], [.39, [.04, 1.26, -9.8]], [.44, [-.03, 1.15, -9.5]], [.475, [.05, 1.1, -9.17]], [HIT, BAT_HIT.g.toArray()], [.545, [.46, 1.15, -8.95]], [.6, [.7, 1.31, -9.1]], [.68, [.78, 1.53, -9.36]], [.8, [.68, 1.6, -9.58]], [1.0, [.6, 1.58, -9.68]], [1.35, [.62, 1.55, -9.62]], [1.9, [.82, 1.15, -9.5]], [2.6, [.82, 1.0, -9.3]]]);
   const b = kv(t, [[-1.4, [-.3, -.9, -.24]], [-.98, [-.3, -.55, -.75]], [-.7, [-.2, .2, -.95]], [-.45, [-.18, .62, -.75]], [.05, [-.18, .66, -.72]], [.2, [-.12, .84, -.52]], [.32, [.06, .9, -.42]], [.39, [-.1, .78, -.62]], [.435, [-.6, .3, -.74]], [.468, [-.96, .02, -.25]], [.488, [-.88, -.07, .47]], [HIT, BAT_HIT.b.toArray()], [.53, [.05, -.04, 1]], [.56, [.75, .06, .66]], [.6, [1, .2, -.02]], [.66, [.72, .42, -.55]], [.76, [.0, .42, -.9]], [.95, [-.55, .1, -.82]], [1.3, [-.5, -.02, -.86]], [1.6, [.1, .55, -.82]], [2, [.75, .2, -.2]], [2.6, [.5, -.8, .1]]]).normalize();
   const f = kv(t, [[-1.4, [-.12, 0, 1]], [-.7, [-.75, .5, .4]], [.05, [-.8, .3, .5]], [.32, [-.75, .4, .5]], [.435, [-.55, .35, .75]], [.468, [-.2, .25, .95]], [HIT, BAT_HIT.f.toArray()], [.56, [.62, .2, -.75]], [.6, [.0, .4, -1]], [.68, [-.7, .35, -.6]], [.8, [-1, .25, .0]], [1.3, [-.8, .3, .5]], [1.7, [0, .5, -1]], [2.6, [0, 0, 1]]]); g.y += tap + br;
   const cel = ss(CUT - .9, CUT - .1, t); g.lerp(V(.12, 1.9 + .05 * sin(t * 5), -9.26), cel); b.lerp(V(-.12 + .1 * sin(t * 5), 1, .1), cel).normalize(); f.lerp(V(.1, 0, 1), cel);
@@ -707,7 +707,7 @@ function batterPose(t) {
     { p: kv(t, [[-.02, [.45, Y, -9.56]], [.1, [.36, .17, -9.74]], [.22, [.2, Y, -9.92]], [.42, [.2, Y, -9.92]], [HIT, [.22, .11, -9.9]], [.7, [.25, .17, -9.86]], [5, [.25, .15, -9.86]], [CUT, [.24, Y, -9.42]]]), yaw: key(t, [[-.02, -1.6], [.22, -1.3], [.4, -1.0], [HIT, -.4], [.7, .7], [5, .7], [CUT, .1]]), pitch: key(t, [[.0, 0], [.08, .3], [.2, 0], [.4, 0], [HIT, .3], [.7, .7], [5, .6], [CUT, 0]]) }];
   const look = t < 0 ? V(-.6, 1.6, 10) : ballAt(t); if (t > CUT) look.set(8, 14, 40);
   // leading elbow high, back elbow tucked, both rising into the finish
-  const EL = kv(t, [[-1.4, [.8, -.1, .35]], [-.5, [.35, -.15, .95]], [.3, [.2, .1, 1]], [HIT, [.8, .35, 0]], [.57, [.1, .85, .25]], [.68, [-.3, .88, .3]], [1.55, [-.3, .88, .31]], [1.76, [.6, -.5, .2]]]), ER = kv(t, [[-1.4, [-.8, -.2, .1]], [-.5, [-.8, -.55, -.1]], [.32, [-.9, -.35, -.25]], [.44, [-.55, -.85, .1]], [HIT, [-.5, -.85, -.1]], [.7, [-.35, -.3, .9]], [.9, [-.5, .1, .95]], [1.5, [-.6, -.6, -.2]]]);
+  const EL = kv(t, [[-1.4, [.8, -.1, .35]], [-.5, [.35, -.15, .95]], [.3, [.2, -.3, 1]], [.42, [.3, -.75, .6]], [HIT, [.6, -.8, .1]], [.55, [.6, -.55, .3]], [.61, [.4, .3, .6]], [.68, [-.3, .88, .3]], [1.55, [-.3, .88, .31]], [1.76, [.6, -.5, .2]]]), ER = kv(t, [[-1.4, [-.8, -.2, .1]], [-.5, [-.8, -.55, -.1]], [.32, [-.9, -.35, -.25]], [.44, [-.55, -.85, .1]], [HIT, [-.5, -.85, -.1]], [.7, [-.35, -.3, .9]], [.9, [-.5, .1, .95]], [1.5, [-.6, -.6, -.2]]]);
   return { hips, hipQ, chestQ, hand, foot, look, bat: { g, b, f, hands: one ? [0, 1] : [1, 1] }, elbow: [ax(chestQ, EL.x, EL.y, EL.z), ax(chestQ, ER.x, ER.y, ER.z)] };
 }
 
@@ -914,6 +914,7 @@ window.renderAt = renderAt;
 // Close-up inspection camera, used while building: any match time from any angle
 window.inspect = (t, pos, at, fov = 20) => { const p = toPlay(t); setMoment(p); camera.position.set(...pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...at); camera.updateMatrixWorld(); renderer.setRenderTarget(shot); renderer.clear(); renderer.render(scene, camera); source.map = shot.texture; renderer.setRenderTarget(null); composer.render(); hud.clearRect(0, 0, 1920, 1080); };
 window.wrists = (t, w) => { posePeople(t); const p = batter, o = []; if (w) { const s = batterPose(t); if (w.el) s.elbow[0] = ax(s.chestQ, ...w.el); if (w.b) { s.bat.b = V(...w.b).normalize(); } if (w.g) s.bat.g = V(...w.g); if (w.f) s.bat.f = V(...w.f); p.set(s); } for (const i of [0, 1]) { const q = p.hand[i].quaternion, f = ax(q, 1, 0, 0), S = i ? 'R' : 'L', el = V().setFromMatrixPosition(p.bones[BI['fa1' + S]].matrixWorld), sh = V().setFromMatrixPosition(p.bones[BI['ua1' + S]].matrixWorld), lo = p.wrist[i].clone().sub(el).normalize(), up = el.clone().sub(sh).normalize(); o.push(Math.round(Math.acos(clamp(f.dot(lo), -1, 1)) * 57.3), Math.round(Math.acos(clamp(up.dot(lo), -1, 1)) * 57.3)); } return [...o, Math.round(p.slip * 100)]; };
+window.armDrop = () => { const y = b => batter.bones[BI[b]].matrixWorld.elements[13]; return [y('ua1L') - y('fa1L'), y('ua1L') - batter.wrist[0].y, y('ua1R') - y('fa1R')].map(v => Math.round(v * 100)); };
 window.track = t => bowlerPose(t).hips.toArray();
 
 /* ---------- playback ---------- */
