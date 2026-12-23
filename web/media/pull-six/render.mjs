@@ -27,12 +27,12 @@ const snap = (page, p, n) => page.evaluate(([p, n]) => { renderAt(p, n, 1 / 75);
 
 if (mode === 'stills') {
   const page = await open(); await mkdir(path.join(OUT, 'stills'), { recursive: true });
-  console.log(JSON.stringify(await page.evaluate('({...CLIP, rel:CLIP.toPlay(0), hit:CLIP.toPlay(CLIP.HIT), land:CLIP.toPlay(CLIP.LAND), cut:CLIP.toPlay(CLIP.CUT)})')));
-  for (const s of arg.split(',')) { await snap(page, +s, 4); await page.screenshot({ path: path.join(OUT, 'stills', `${(+s).toFixed(2).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88 }); }
+  console.log(JSON.stringify(await page.evaluate('CLIP.cues()')));
+  for (const s of arg.split(',')) { await snap(page, +s, 20); await page.screenshot({ path: path.join(OUT, 'stills', `${(+s).toFixed(2).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88 }); }
 } else {
   const fps = +(arg || 60), tmp = path.join(OUT, 'frames'); await rm(tmp, { recursive: true, force: true }); await mkdir(tmp, { recursive: true });
   const pages = await Promise.all(Array.from({ length: WORKERS }, open)), N = Math.floor(await pages[0].evaluate('CLIP.DURATION') * fps); let next = 0;
-  await Promise.all(pages.map(async page => { for (let i; (i = next++) < N;) { await snap(page, i / fps, 12); await page.screenshot({ path: path.join(tmp, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 }); if (i % 200 === 0) console.log(i, '/', N); } }));
+  await Promise.all(pages.map(async page => { for (let i; (i = next++) < N;) { await snap(page, i / fps, 25); await page.screenshot({ path: path.join(tmp, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 }); if (i % 200 === 0) console.log(i, '/', N); } }));
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', fps, '-i', path.join(tmp, '%05d.jpg'), '-i', path.join(here, 'audio.mp3'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'pull-six.mp4')], { stdio: 'inherit' });
   await new Promise(r => ff.on('close', r)); await rm(tmp, { recursive: true, force: true }); console.log('done');
 }
