@@ -629,50 +629,54 @@ function gait(steps, t, foot, yaw) {
 }
 const steps = [];
 {
-  const L = [[-.11, 9.05], [-.30, 10.32], [-.74, 12.5], [-.99, 14.2], [-1.24, 15.85], [-1.49, 17.45], [-1.75, 19.0], [-2.02, 20.45], [-2.30, 21.75], [-2.6, 22.9], [-2.93, 23.85], [-3.3, 24.65], [-3.72, 25.25], [-4.2, 25.65]];
-  L.forEach(([t, z], i) => steps.unshift({ t, z, f: i % 2, x: mix(-.62, -2.2, clamp((z - 12.5) / 13)) }));
-  steps.push({ t: .21, f: 1, z: 7.75, x: -.74 }, { t: .46, f: 0, z: 6.35, x: -1.0 }, { t: .76, f: 1, z: 5.2, x: -1.4 }, { t: 1.12, f: 0, z: 4.45, x: -1.75, yaw: PI - .5 }, { t: 1.58, f: 1, z: 4.15, x: -1.7, yaw: PI - 1 }, { t: 2.1, f: 0, z: 4.1, x: -1.68, yaw: PI - 1.2 });
+  const L = [[-.14, 9.05], [-.37, 10.32], [-.79, 12.7], [-1.04, 14.35], [-1.29, 16.0], [-1.54, 17.6], [-1.8, 19.15], [-2.07, 20.55], [-2.35, 21.85], [-2.65, 22.95], [-2.98, 23.9], [-3.35, 24.7], [-3.77, 25.3], [-4.2, 25.65]];
+  L.forEach(([t, z], i) => steps.unshift({ t, z, f: i % 2, x: mix(-.62, -2.2, clamp((z - 12.7) / 13)) }));
+  steps.push({ t: .24, f: 1, z: 8.0, x: -.86 }, { t: .52, f: 0, z: 6.85, x: -1.05 }, { t: .82, f: 1, z: 5.75, x: -1.4 }, { t: 1.16, f: 0, z: 4.8, x: -1.75, yaw: PI - .5 }, { t: 1.6, f: 1, z: 4.3, x: -1.7, yaw: PI - 1 }, { t: 2.1, f: 0, z: 4.2, x: -1.68, yaw: PI - 1.2 });
   steps.forEach((s, i) => { s.gap = (steps[i + 1]?.t ?? s.t + .5) - s.t; s.hold = s.gap * mix(.56, 1.15, ss(.27, .42, s.gap)); });
-  const by = z => steps.find(s => s.z === z); by(12.5).hold = .15; by(10.32).hold = .2; by(9.05).hold = .3;
+  const by = z => steps.find(s => s.z === z); by(12.7).hold = .19; by(10.32).hold = .2; by(9.05).hold = .3;
 }
 
-/* ---------- the bowler ---------- */
-const hipPath = steps.map(s => [s.t, [s.x, s.t > 1 ? s.z + .03 : s.t > .1 ? s.z + .3 : s.t === -.11 ? 9.53 : s.t === -.30 ? 10.46 : s.z + .2]]);
-hipPath.unshift([-4.7, [-2.2, 25.95]]); hipPath.push([2.6, [-1.66, 4.14]]); hipPath.splice(hipPath.findIndex(k => k[0] === .21), 0, [0, [-.63, 9.13]]);
+/* ---------- the bowler ----------
+ * The delivery is matched frame by frame to footage of a tall West Indian quick
+ * filmed from behind the arm. Arm offsets are measured from the shoulder as that
+ * camera sees them: [right, up, towards the batter], in metres.              */
+const hipPath = steps.filter(s => ![-.37, -.14].includes(s.t)).map(s => [s.t, [s.x, s.t > 1 ? s.z + .03 : s.z + (s.t > .1 ? .3 : .2)]]);
+hipPath.unshift([-4.7, [-2.2, 25.95]]); hipPath.push([2.6, [-1.66, 4.2]]); hipPath.splice(hipPath.findIndex(k => k[0] === .24), 0, [-.6, [-.62, 11.85]], [-.37, [-.62, 10.58]], [-.14, [-.62, 9.62]], [0, [-.64, 9.14]]);
 function bowlerPose(t) {
   const [hx, hz] = key(t, hipPath); let i = -1; steps.forEach((s, k) => { if (s.t <= t) i = k; });
-  const s = steps[max(i, 0)], fr = clamp((t - s.t) / s.gap), run = ss(-4.6, -3.1, t) * (1 - ss(-.84, -.66, t)) + ss(.25, .5, t) * (1 - ss(.9, 1.7, t)) * .6;
+  const s = steps[max(i, 0)], fr = clamp((t - s.t) / s.gap), run = ss(-4.6, -3.1, t) * (1 - ss(-.9, -.74, t)) + ss(.4, .7, t) * (1 - ss(.95, 1.7, t)) * .6;
   const ph = PI * (i + fr) + (steps[0].f ? PI : 0), arm = -cos(ph);          // +1 when the right arm is forward (left foot landing)
-  const bob = -.04 * run * cos(2 * PI * (fr - .3)), y = key(t, [[-4.7, .965], [-3.2, .935], [-.86, .935], [-.72, .87], [-.6, .98], [-.45, 1.13], [-.33, 1.03], [-.24, .95], [-.11, .895], [-.04, .925], [.04, .945], [.13, .90], [.26, .80], [.42, .82], [.7, .87], [1.1, .92], [1.8, .955]]) + bob;
-  const yaw = key(t, [[-.84, 0], [-.6, -.45], [-.42, -1.1], [-.28, -1.2], [-.16, -.8], [-.08, -.2], [0, .32], [.1, .85], [.22, 1.05], [.45, .7], [.9, .1], [1.6, -.7], [2.4, -1.2]]) + PI;
-  const hyaw = key(t, [[-.84, 0], [-.6, -.4], [-.42, -.95], [-.28, -1.0], [-.16, -.35], [-.08, .05], [0, .28], [.2, .5], [.5, .2], [1, -.1], [1.7, -.8], [2.4, -1.2]]) + PI;
-  const pitch = key(t, [[-4.7, .06], [-3.6, .3], [-1.2, .16], [-.8, .08], [-.5, -.06], [-.3, -.1], [-.14, -.16], [-.06, .06], [0, .38], [.08, .85], [.18, 1.22], [.32, 1.12], [.55, .7], [.9, .3], [1.4, .1], [2, .02]]);
-  const roll = key(t, [[-.7, 0], [-.42, .22], [-.28, .34], [-.12, .1], [-.05, -.2], [0, -.42], [.1, -.4], [.25, -.12], [.5, 0]]);
-  const hips = V(hx, y, hz), hipQ = Eu(hyaw + .12 * arm * run, .16 * run + key(t, [[-.3, 0], [-.11, -.05], [0, .18], [.18, .6], [.4, .45], [.9, .1]]), key(t, [[-.5, 0], [-.3, .14], [-.1, 0], [0, -.12], [.3, 0]])), chestQ = Eu(yaw - .2 * arm * run, pitch, roll);
-  const sp = spine(hips, hipQ, chestQ), sh = k => sp.sh(k), loc = (k, x, y, z) => sh(k).add(ax(chestQ, k ? -x : x, y, z));
+  const bob = -.04 * run * cos(2 * PI * (fr - .3)), y = key(t, [[-4.7, .965], [-3.2, .935], [-.92, .935], [-.77, .89], [-.6, 1.0], [-.48, 1.07], [-.37, .945], [-.28, .945], [-.14, .905], [-.06, .95], [.02, .995], [.1, .96], [.24, .86], [.42, .85], [.7, .88], [1.1, .92], [1.8, .955]]) + bob;
+  const yaw = key(t, [[-.9, 0], [-.79, .08], [-.62, -.18], [-.46, -.28], [-.37, -.6], [-.28, -.95], [-.2, -.9], [-.14, -.5], [-.08, .05], [0, .5], [.1, .85], [.24, .9], [.45, .6], [.9, .1], [1.6, -.7], [2.4, -1.2]]) + PI;
+  const hyaw = key(t, [[-.84, 0], [-.6, -.1], [-.46, -.3], [-.37, -.8], [-.27, -1.0], [-.18, -.6], [-.1, 0], [0, .3], [.2, .55], [.32, .5], [.55, .2], [1, -.1], [1.7, -.8], [2.4, -1.2]]) + PI;
+  const pitch = key(t, [[-4.7, .06], [-3.6, .3], [-1.2, .16], [-.8, .08], [-.5, -.02], [-.37, -.1], [-.28, -.14], [-.2, -.1], [-.14, .06], [-.08, .36], [-.04, .56], [0, .74], [.06, .92], [.14, 1.0], [.24, 1.0], [.36, .82], [.55, .6], [.9, .3], [1.4, .1], [2, .02]]);
+  const roll = key(t, [[-.8, 0], [-.6, .05], [-.4, .15], [-.28, .25], [-.2, .08], [-.16, -.08], [-.12, -.34], [-.08, -.54], [-.04, -.68], [0, -.74], [.08, -.66], [.2, -.46], [.4, -.28], [.65, 0]]);
+  const hips = V(hx, y, hz), hipQ = Eu(hyaw + .12 * arm * run, .16 * run + key(t, [[-.37, 0], [-.14, -.05], [0, .2], [.14, .5], [.4, .42], [.9, .1]]), key(t, [[-.5, 0], [-.3, .16], [-.14, -.04], [0, -.24], [.12, -.2], [.32, 0]])), chestQ = Eu(yaw - .2 * arm * run, pitch, roll);
+  const sp = spine(hips, hipQ, chestQ), sh = k => sp.sh(k), loc = (k, x, y, z) => sh(k).add(ax(chestQ, k ? -x : x, y, z)), cam = (t, ks) => { const v = kv(t, ks); v.z *= -1; return v; };
   // running arms: elbows near 90 degrees, hands from hip pocket to chin
   const swing = k => { const a = (k ? arm : -arm) * run; return loc(k, mix(.1, -.03 - .05 * a, run), mix(-.5, -.27 + .13 * a, run), mix(.1, .10 + .25 * a, run)); };
-  // bowling arm: angle round the circle, 0 hanging down, 90 straight back, 180 overhead
-  const th = key(t, [[-.42, -110], [-.33, -75], [-.26, -25], [-.19, 28], [-.11, 88], [-.05, 142], [0, 188], [.04, 235], [.09, 290], [.15, 330], [.3, 352], [.45, 340]]) * PI / 180;
-  const rad = key(t, [[-.42, .26], [-.33, .34], [-.22, .53], [-.12, .562], [.1, .562], [.2, .52], [.45, .42]]), lat = key(t, [[-.33, .10], [-.12, .16], [0, .02], [.05, -.2], [.12, -.5], [.2, -.75], [.45, -.4]]);
+  // bowling arm: ball carried high beside the head, dropped down past the hip, then the straight-arm circle.
+  // th: 0 hanging down, 90 straight back, 180 overhead; lat is to the bowler's right
+  const th = key(t, [[-.8, -160], [-.72, -160], [-.64, -156], [-.6, -158], [-.52, -158], [-.44, -158], [-.4, -164], [-.36, -156], [-.32, -128], [-.28, -82], [-.24, -36], [-.2, -5], [-.16, 22], [-.12, 70], [-.08, 122], [-.04, 163], [0, 195], [.04, 240], [.08, 288], [.12, 324], [.16, 343], [.3, 350], [.42, 325]]) * PI / 180;
+  const lat = key(t, [[-.8, .95], [-.72, .2], [-.64, -.16], [-.52, -.14], [-.44, 0], [-.32, .05], [-.24, .2], [-.12, .2], [-.06, .1], [0, 0], [.04, -.25], [.08, -.5], [.12, -.7], [.24, -1.05], [.32, -.8], [.42, -.05]]);
+  const rad = key(t, [[-.8, .42], [-.72, .4], [-.62, .38], [-.52, .39], [-.4, .44], [-.32, .45], [-.24, .54], [-.17, .562], [.12, .562], [.24, .53], [.42, .38]]);
   const Rd = V(lat, -cos(th), sin(th)).normalize().multiplyScalar(rad), Rt = shoulder(sp, chestQ, 1, sh(1).add(Rd)).add(Rd);
-  // front arm: reaches up at the batter, then pulls down hard into the ribs and flies back
-  const Ld = kv(t, [[-.6, [.15, .1, -.6]], [-.42, [.05, .75, -.65]], [-.3, [-.02, .86, -.5]], [-.2, [-.04, .66, -.75]], [-.12, [-.12, .12, -1]], [-.05, [-.28, -.55, -.62]], [.02, [-.35, -.85, .1]], [.12, [-.42, -.25, .9]], [.24, [-.35, .35, .95]], [.45, [-.45, -.4, .6]], [.7, [-.35, -.9, .1]]]);
-  const Lt = sh(0).add(Ld.normalize().multiplyScalar(key(t, [[-.6, .32], [-.42, .52], [-.3, .56], [-.13, .54], [-.04, .36], [.05, .34], [.16, .5], [.5, .5]])));
-  const a = ss(-.74, -.52, t) * (1 - ss(.35, .7, t)), hand = [swing(0).lerp(Lt, a), swing(1).lerp(Rt, a)], g = ss(-.8, -.6, t) * (1 - ss(-.46, -.36, t));
-  hand[0].lerp(loc(0, -.12, -.02, .27), g * .8); hand[1].lerp(loc(1, -.11, .0, .29), g);                       // both hands gather at the chin
+  // front arm: wraps across the chest, climbs elbow-first over the head, pulls down into the ribs, then swings up behind the back
+  const Lt = sh(0).add(cam(t, [[-.8, [-.12, -.42, .06]], [-.72, [.08, -.36, .22]], [-.64, [.36, -.16, .32]], [-.52, [.4, -.2, .3]], [-.44, [.38, -.06, .34]], [-.4, [.3, .13, .4]], [-.36, [.24, .34, .3]], [-.32, [.22, .48, .16]], [-.27, [.21, .5, .16]], [-.23, [.29, .42, .2]], [-.2, [.41, .2, .3]], [-.16, [.45, -.03, .31]], [-.12, [.44, -.24, .2]], [-.08, [.32, -.32, .2]], [-.04, [.15, -.37, .17]], [.04, [.13, -.38, .12]], [.12, [.1, -.48, .04]], [.18, [.08, -.45, -.12]], [.24, [.13, -.28, -.28]], [.36, [.24, -.27, -.38]], [.5, [.08, -.4, -.36]], [.66, [-.04, -.44, -.2]]]));
+  const a = ss(-.94, -.8, t) * (1 - ss(.42, .7, t)), hand = [swing(0).lerp(Lt, a), swing(1).lerp(Rt, a)];
   const hh = ss(1.7, 2.5, t); hand[0].lerp(loc(0, -.02, .26, .1), hh); hand[1].lerp(loc(1, -.02, .26, .1), hh);
   const foot = [0, 1].map(k => gait(steps, t, k, PI)), Y = .082;
-  // delivery stride: front knee climbs, leg kicks out, heel lands with the leg braced straight
-  const fl = ss(-.6, -.54, t) * (1 - ss(-.115, -.1, t)); if (fl > 0) { const p = kv(t, [[-.6, [-.56, .3, 12.3]], [-.5, [-.6, .52, 11.7]], [-.4, [-.62, .55, 11.0]], [-.3, [-.62, .52, 10.25]], [-.22, [-.62, .42, 9.62]], [-.16, [-.62, .24, 9.2]], [-.11, [-.69, Y + .015, 9.06]]]); foot[0] = { p: foot[0].p.lerp(p, fl), yaw: PI, pitch: key(t, [[-.6, 1.1], [-.45, .55], [-.3, .1], [-.18, -.35], [-.11, -.3]]) }; }
-  if (t > -.11 && t < .32) { const u = t + .11; foot[0] = { p: kv(t, [[-.11, [-.69, Y + .015, 9.06]], [-.06, [-.69, Y, 9.05]], [.1, [-.69, Y, 9.05]], [.2, [-.69, .2, 8.95]], [.32, [-.8, .42, 8.2]]]), yaw: PI, pitch: key(t, [[-.11, -.3], [-.06, 0], [.09, 0], [.2, .85], [.32, 1.2]]) }; }
-  if (t >= .32 && t < .46) { const q = kv(t, [[.32, [-.8, .42, 8.2]], [.4, [-.95, .3, 7.1]], [.46, [-1.07, Y, 6.35]]]); foot[0] = { p: q, yaw: PI, pitch: key(t, [[.32, 1.2], [.4, .2], [.46, -.1]]) }; }
-  // back foot: lands side-on, heel lifts, toe drags, then the knee drives through
-  if (t > -.62 && t < .21) foot[1] = { p: kv(t, [[-.62, [-.52, .5, 12.0]], [-.5, [-.52, .46, 11.45]], [-.38, [-.52, .26, 10.7]], [-.30, [-.54, Y, 10.34]], [-.22, [-.54, Y, 10.32]], [-.11, [-.56, .19, 10.18]], [-.03, [-.56, .24, 9.92]], [.05, [-.56, .46, 9.35]], [.13, [-.6, .42, 8.45]], [.21, [-.67, Y, 7.75]]]), yaw: PI + key(t, [[-.6, 0], [-.36, -1.1], [-.24, -1.2], [-.1, -.5], [0, 0]]), pitch: key(t, [[-.62, .8], [-.4, .3], [-.3, .05], [-.24, 0], [-.11, .95], [-.02, 1.25], [.06, 1.1], [.14, .1], [.21, -.1]]) };
+  // front leg: heel folds up behind, knee climbs, shin reaches, heel lands with the leg braced; afterwards the heel kicks up across the body
+  const fl = ss(-.6, -.56, t) * (1 - ss(-.145, -.13, t)); if (fl > 0) { const p = kv(t, [[-.6, [-.56, .26, 12.35]], [-.52, [-.68, .5, 11.8]], [-.44, [-.72, .62, 11.05]], [-.37, [-.7, .55, 10.35]], [-.3, [-.68, .4, 9.8]], [-.22, [-.68, .26, 9.35]], [-.14, [-.69, Y + .015, 9.06]]]); foot[0] = { p: foot[0].p.lerp(p, fl), yaw: PI, pitch: key(t, [[-.6, 1.1], [-.5, 1.35], [-.42, .8], [-.33, .15], [-.22, -.3], [-.14, -.3]]) }; }
+  if (t > -.14 && t < .52) foot[0] = { p: kv(t, [[-.14, [-.69, Y + .015, 9.06]], [-.08, [-.69, Y, 9.05]], [.14, [-.69, Y, 9.05]], [.24, [-.66, .24, 8.93]], [.34, [-.5, .55, 8.45]], [.41, [-.62, .5, 7.8]], [.47, [-.9, .28, 7.2]], [.52, [-1.12, Y, 6.85]]]), yaw: PI + key(t, [[.14, 0], [.34, .45], [.5, 0]]), pitch: key(t, [[-.14, -.3], [-.08, 0], [.13, 0], [.24, .95], [.34, 1.5], [.41, 1.1], [.47, .2], [.52, -.1]]) };
+  // back foot: hangs long under him in the leap, lands side-on, heel lifts, toe drags, then the knee drives through
+  if (t > -.66 && t < .24) { const p = kv(t, [[-.66, [-.5, .5, 12.55]], [-.58, [-.5, .4, 11.95]], [-.5, [-.52, .26, 11.25]], [-.43, [-.53, .16, 10.72]], [-.37, [-.54, Y, 10.34]], [-.25, [-.54, Y, 10.32]], [-.16, [-.55, .14, 10.24]], [-.08, [-.56, .2, 10.06]], [-.03, [-.57, .25, 9.84]], [.03, [-.57, .34, 9.5]], [.09, [-.6, .43, 9.05]], [.16, [-.7, .36, 8.52]], [.24, [-.79, Y, 8.0]]]), k = ss(-.66, -.6, t); foot[1] = { p: foot[1].p.lerp(p, k), yaw: PI + key(t, [[-.6, 0], [-.43, -.9], [-.36, -1.2], [-.26, -1.2], [-.14, -.4], [-.04, 0]]), pitch: key(t, [[-.66, 1.1], [-.55, .8], [-.44, .3], [-.37, .05], [-.27, 0], [-.15, .9], [-.02, 1.25], [.08, 1.1], [.17, .1], [.24, -.1]]) }; }
   const look = V(.1, 1.25, -9).lerp(ballAt(t), ss(HIT, HIT + .5, t));
-  const E = k => ax(chestQ, k ? -.45 : .45, -.5, -.9).lerp(ax(chestQ, k ? -1 : 1, .1, .2), hh), up = ss(-.2, -.08, t) * (1 - ss(.05, .2, t));
+  const E = k => ax(chestQ, k ? -.45 : .45, -.5, -.9).lerp(ax(chestQ, k ? -1 : 1, .1, .2), hh), e = ss(-.94, -.8, t) * (1 - ss(.45, .7, t));
+  const eL = cam(t, [[-.8, [-.8, -.2, -.5]], [-.66, [-.7, -.6, 0]], [-.44, [-.6, -.5, .2]], [-.36, [-.7, .5, .3]], [-.3, [-.7, .7, 0]], [-.2, [-.6, .5, .3]], [-.14, [-.5, -.3, .4]], [-.08, [-.6, -.5, -.4]], [.1, [-.6, -.2, -.6]], [.24, [-.7, .3, -.5]], [.5, [-.8, .1, -.5]]]);
+  const eR = cam(t, [[-.94, [.6, -.5, -.8]], [-.86, [.8, -.6, -.4]], [-.8, [.8, -.6, -.1]], [-.7, [1, -.1, .1]], [-.4, [1, -.2, .1]], [-.32, [.8, -.6, -.1]], [-.24, [.5, -.2, -.8]], [-.14, [.3, -.6, -.7]], [-.04, [.4, .2, -.9]], [.06, [.6, .5, .2]], [.2, [.7, .3, -.3]], [.42, [.8, -.1, -.7]]]);
   const palm = ss(-.16, -.03, t) * (1 - ss(.02, .12, t)), pN = ax(chestQ, 1, 0, .1).lerp(V(0, .15, -1), palm).normalize();   // fingers behind the ball at release
-  return { hips, hipQ, chestQ, hand, foot, look, palm: [null, pN], elbow: [E(0), E(1).lerp(V(-.3, 0, 1), up)] };
+  return { hips, hipQ, chestQ, hand, foot, look, tilt: key(t, [[-.4, 0], [-.27, .12], [-.18, 0], [-.08, -.3], [0, -.48], [.1, -.36], [.35, 0]]), palm: [null, pN], elbow: [E(0).lerp(eL, e), E(1).lerp(eR, e)] };
 }
 
 /* ---------- ball ---------- */
@@ -782,7 +786,7 @@ const parts = (() => {                                   // every spark follows 
   for (let i = 0; i < 90; i++) add(pitchAt, V(rr(-1.3, 1.3), rr(.3, 2.4), rr(-3.4, .4)), '#d9bd8c', BOUNCE, rr(.25, .8), rr(.05, .14), 4, 3, .55);
   for (let i = 0; i < 70; i++) { const d = V(.9, .35, .3).multiplyScalar(rr(1, 9)).add(ball3().multiplyScalar(rr(.5, 3))); add(contact, d, i % 3 ? '#ffb347' : '#ffffff', HIT, rr(.05, .2), rr(.006, .016), 7, 5, 2.4); }
   for (let i = 0; i < 26; i++) { // foot dust in the delivery stride
-    add(V(-.7, .05, 9.0), V(rr(-1, 1), rr(.3, 1.4), rr(-1.6, .6)), '#d9bd8c', -.11, rr(.3, .8), rr(.06, .16), 4, 2, .45); }
+    add(V(-.7, .05, 9.0), V(rr(-1, 1), rr(.3, 1.4), rr(-1.6, .6)), '#d9bd8c', -.14, rr(.3, .8), rr(.06, .16), 4, 2, .45); }
   const cols = [MATCH.batColor, '#ffd23e', '#ffffff', '#38d6ff', '#ff6fb1'];
   for (let k = 0; k < 24; k++) { // fireworks above the roof
     const closing = k > 9, a = closing ? PI + rr(-.75, .75) : AIM + rr(-.6, .6), R = rr(118, 145), y = rr(56, 74), at = closing ? LAND + 1.55 + (k - 10) * .27 : LAND + .1 + k * .17, C = cols[k % 5], P = V(sin(a) * R, y, cos(a) * R), S = rr(20, 34);
@@ -915,6 +919,7 @@ window.renderAt = renderAt;
 window.inspect = (t, pos, at, fov = 20) => { const p = toPlay(t); setMoment(p); camera.position.set(...pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...at); camera.updateMatrixWorld(); renderer.setRenderTarget(shot); renderer.clear(); renderer.render(scene, camera); source.map = shot.texture; renderer.setRenderTarget(null); composer.render(); hud.clearRect(0, 0, 1920, 1080); };
 window.wrists = (t, w) => { posePeople(t); const p = batter, o = []; if (w) { const s = batterPose(t); if (w.el) s.elbow[0] = ax(s.chestQ, ...w.el); if (w.b) { s.bat.b = V(...w.b).normalize(); } if (w.g) s.bat.g = V(...w.g); if (w.f) s.bat.f = V(...w.f); p.set(s); } for (const i of [0, 1]) { const q = p.hand[i].quaternion, f = ax(q, 1, 0, 0), S = i ? 'R' : 'L', el = V().setFromMatrixPosition(p.bones[BI['fa1' + S]].matrixWorld), sh = V().setFromMatrixPosition(p.bones[BI['ua1' + S]].matrixWorld), lo = p.wrist[i].clone().sub(el).normalize(), up = el.clone().sub(sh).normalize(); o.push(Math.round(Math.acos(clamp(f.dot(lo), -1, 1)) * 57.3), Math.round(Math.acos(clamp(up.dot(lo), -1, 1)) * 57.3)); } return [...o, Math.round(p.slip * 100)]; };
 window.armDrop = () => { const y = b => batter.bones[BI[b]].matrixWorld.elements[13]; return [y('ua1L') - y('fa1L'), y('ua1L') - batter.wrist[0].y, y('ua1R') - y('fa1R')].map(v => Math.round(v * 100)); };
+window.bowlerJoints = t => { bowler.set(bowlerPose(t)); const at = b => V().setFromMatrixPosition(bowler.bones[BI[b]].matrixWorld).toArray(); return { hip: at('hips'), head: at('head'), kneeL: at('shinL'), kneeR: at('shinR'), footL: at('footL'), footR: at('footR'), shL: at('ua1L'), shR: at('ua1R'), elL: at('fa1L'), elR: at('fa1R'), wrL: bowler.wrist[0].toArray(), wrR: bowler.wrist[1].toArray(), hipL: at('th1L'), hipR: at('th1R') }; };
 window.track = t => bowlerPose(t).hips.toArray();
 
 /* ---------- playback ---------- */

@@ -21,7 +21,7 @@ for i in range(80): # whistles and shouts
     else: f0=rng.uniform(260,620); x=sum(np.sin(2*np.pi*f0*k*(u+.012*np.sin(9*u)))/k**1.3 for k in range(1,7)); g=.022
     put(x*np.sin(np.pi*u/u[-1]).clip(0)**.7,min(a,DUR-.6),g,rng.uniform(-.8,.8))
 def hit(d,lo,hi,dec): n=int(SR*d); return band(n,lo,hi)*np.exp(-np.arange(n)/SR*dec)
-for k,s in enumerate([.5,.98,1.4,1.77,2.1,2.4,2.68,2.95,3.21,3.46,3.71,3.96,4.506,4.959]): put(hit(.12,70,260,45),s,.16+.03*k,-.2)
+for k,s in enumerate([.5,.93,1.35,1.72,2.05,2.35,2.63,2.9,3.16,3.41,3.66,3.91,4.36,4.89]): put(hit(.12,70,260,45),s,.16+.03*k,-.2)
 # whoosh into slow motion, bounce, heartbeat
 n=int(SR*2.1); u=np.linspace(0,1,n); put(band(n,90,420)*np.sin(np.pi*u**.6)**2,REL,.5)
 put(hit(.25,60,500,24),BOUNCE,.8)
